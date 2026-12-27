@@ -455,6 +455,7 @@ function openBudgetModal() {
   budgetJsonError.classList.add('hidden');
   budgetJsonInput.value = JSON.stringify(state.recentConfig, null, 2);
   budgetModal.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeBudgetModal() {
