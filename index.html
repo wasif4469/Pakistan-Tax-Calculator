@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pakistan Income Tax Calculator — FBR FY 2026–27 &amp; FY 2025–26</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-content">
+        <div class="badge-row">
+          <span class="badge badge-primary">Official FBR Salaried Slabs</span>
+          <span class="badge badge-accent" id="budgetStatusBadge">Active: Finance Act 2026 (FY 2026–27)</span>
+        </div>
+        <h1>Pakistan Income Tax Calculator</h1>
+        <p class="subtitle">
+          Compare <strong>Recent Year (FY 2026–27)</strong> vs <strong>Previous Year (FY 2025–26)</strong> with multi-bonus tax calculation (3–4+ payouts/year) and June budget slab override support.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-secondary" id="openBudgetModalBtn">
+          June Budget / Edit Slabs
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Inputs -->
+      <section class="card input-card" aria-label="Salary and Bonus Inputs">
+        <div class="card-header">
+          <h2>1. Salary &amp; Allowances</h2>
+          <div class="segmented" role="group" aria-label="Salary input mode">
+            <button type="button" class="seg-btn active" data-mode="monthly" id="modeMonthlyBtn">Monthly</button>
+            <button type="button" class="seg-btn" data-mode="annual" id="modeAnnualBtn">Annual</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="salaryInput" id="salaryLabel">Monthly Gross Salary (PKR)</label>
+          <div class="input-wrap">
+            <span class="prefix">Rs.</span>
+            <input type="number" id="salaryInput" min="0" step="1000" value="250000" />
+          </div>
+          <div class="quick-pills" aria-label="Quick salary presets">
+            <button type="button" class="pill" data-salary="100000">100k/mo</button>
+            <button type="button" class="pill" data-salary="200000">200k/mo</button>
+            <button type="button" class="pill" data-salary="300000">300k/mo</button>
+            <button type="button" class="pill" data-salary="500000">500k/mo</button>
+            <button type="button" class="pill" data-salary="900000">900k/mo</button>
+          </div>
+          <p class="hint" id="annualBaseHint">Annual Base Salary: Rs. 3,000,000</p>
+        </div>
+
+        <div class="field">
+          <label for="exemptInput">Annual Exempt Allowances / Deductions (PKR)</label>
+          <div class="input-wrap">
+            <span class="prefix">Rs.</span>
+            <input type="number" id="exemptInput" min="0" step="1000" value="0" />
+          </div>
+          <p class="hint">e.g., Exempt medical allowance (up to 10% of basic salary) or approved Zakat deductions.</p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="card-header">
+          <div>
+            <h2>2. Bonuses (3–4× a Year)</h2>
+            <p class="hint">Bonuses are added to annual taxable salary; each payout shows its marginal tax &amp; slab impact.</p>
+          </div>
+        </div>
+
+        <div class="bonus-toolbar">
+          <button type="button" class="btn btn-primary btn-sm" id="addBonusBtn">+ Add Bonus</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="preset3Btn">3× Bonuses</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="preset4Btn">4× Quarterly</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearBonusBtn">Clear</button>
+        </div>
+
+        <div id="bonusList" class="bonus-list"></div>
+
+        <div class="bonus-summary-bar">
+          <span>Total Annual Bonuses (<strong id="bonusCountText">0</strong>):</span>
+          <strong id="totalBonusText">Rs. 0</strong>
+        </div>
+      </section>
+
+      <!-- Right Column: Results & Comparison -->
+      <section class="results-column">
+        <!-- Savings Banner -->
+        <div class="savings-banner" id="savingsBanner">
+          <div>
+            <span class="savings-eyebrow">Year-over-Year Comparison (FY 2026–27 vs FY 2025–26)</span>
+            <h2 id="savingsHeadline">Calculating…</h2>
+          </div>
+          <div class="savings-metric" id="savingsMetric">Rs. 0</div>
+        </div>
+
+        <!-- Side-by-side Fiscal Year Cards -->
+        <div class="comparison-grid">
+          <article class="card year-card recent-card" id="recentYearCard">
+            <div class="year-header">
+              <div>
+                <span class="year-tag tag-recent">Recent Year</span>
+                <h3 id="recentYearTitle">FY 2026–27</h3>
+                <p class="hint" id="recentYearMeta">Tax Year 2027 • Finance Act 2026 (Jul 2026 – Jun 2027)</p>
+              </div>
+            </div>
+            <div class="metrics-grid" id="recentMetrics"></div>
+          </article>
+
+          <article class="card year-card previous-card" id="previousYearCard">
+            <div class="year-header">
+              <div>
+                <span class="year-tag tag-previous">Previous Year</span>
+                <h3 id="previousYearTitle">FY 2025–26</h3>
+                <p class="hint" id="previousYearMeta">Tax Year 2026 • Finance Act 2025 (Jul 2025 – Jun 2026)</p>
+              </div>
+            </div>
+            <div class="metrics-grid" id="previousMetrics"></div>
+          </article>
+        </div>
+
+        <!-- Detailed Tabs: Bonus Breakdown | 12-Month Schedule | Official Slabs -->
+        <section class="card details-card">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="bonuses" role="tab">Bonus-by-Bonus Tax</button>
+            <button type="button" class="tab-btn" data-tab="schedule" role="tab">12-Month Fiscal Schedule</button>
+            <button type="button" class="tab-btn" data-tab="slabs" role="tab">Official FBR Slabs</button>
+          </div>
+
+          <div class="tab-year-switch">
+            <span>Viewing breakdown for:</span>
+            <div class="segmented" role="group" aria-label="Breakdown fiscal year">
+              <button type="button" class="seg-btn active" data-view-year="recent" id="viewRecentBtn">FY 2026–27 (Recent)</button>
+              <button type="button" class="seg-btn" data-view-year="previous" id="viewPreviousBtn">FY 2025–26 (Previous)</button>
+            </div>
+          </div>
+
+          <div id="tabContent" class="tab-content"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <strong>Note:</strong> Pakistan's Federal Budget is announced each <strong>June</strong> and takes effect <strong>July 1</strong>.
+        Official rates shown are per FBR <strong>Finance Act 2026 (FY 2026–27)</strong> and <strong>Finance Act 2025 (FY 2025–26)</strong>.
+        Use <em>June Budget / Edit Slabs</em> anytime to apply newly announced rates.
+      </p>
+    </footer>
+  </div>
+
+  <!-- June Budget / Custom Slab Modal -->
+  <div class="modal-backdrop hidden" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="budgetModalTitle">June Budget &amp; Official Slab Manager</h2>
+          <p class="hint">Update the Recent Year slabs if the June Federal Budget changes rates, or paste official FBR slab JSON.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeBudgetModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-actions-top">
+          <button type="button" class="btn btn-secondary btn-sm" id="resetOfficialBtn">Reset to Official FBR Slabs</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="loadSampleNextBudgetBtn">Load Template for Next June Budget</button>
+        </div>
+        <label for="budgetJsonInput" class="field-label">Recent Fiscal Year JSON Configuration</label>
+        <textarea id="budgetJsonInput" rows="16" spellcheck="false"></textarea>
+        <p class="error-text hidden" id="budgetJsonError"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="cancelBudgetBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveBudgetBtn">Apply Budget Rates</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

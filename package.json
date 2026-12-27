@@ -1,0 +1,10 @@
+{
+  "name": "pakistan-income-tax-calculator",
+  "version": "1.0.0",
+  "description": "Official FBR Pakistan Income Tax Calculator for Recent & Previous Fiscal Years with Multi-Bonus & June Budget Support",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
