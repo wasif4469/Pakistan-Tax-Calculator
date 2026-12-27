@@ -575,7 +575,7 @@ tr.active-slab {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 24px 20px;
   overflow-y: auto;
   z-index: 1000;
 }
@@ -589,7 +589,7 @@ tr.active-slab {
   border-radius: 16px;
   width: 100%;
   max-width: 720px;
-  max-height: 90vh;
+  max-height: min(85vh, 660px);
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);

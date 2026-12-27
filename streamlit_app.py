@@ -42,7 +42,6 @@ def strip_module_syntax(js_code: str) -> str:
     return js_code
 
 
-@st.cache_data
 def build_standalone_html() -> str:
     html_src = (ROOT / "index.html").read_text(encoding="utf-8")
     css_src = (ROOT / "styles.css").read_text(encoding="utf-8")
