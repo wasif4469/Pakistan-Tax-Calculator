@@ -466,7 +466,7 @@ document.getElementById('closeBudgetModalBtn').addEventListener('click', closeBu
 document.getElementById('cancelBudgetBtn').addEventListener('click', closeBudgetModal);
 
 document.getElementById('resetOfficialBtn').addEventListener('click', () => {
-  localStorage.removeItem(STORAGE_KEY);
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
   state.recentConfig = structuredClone(OFFICIAL_FISCAL_YEARS[0]);
   budgetJsonInput.value = JSON.stringify(state.recentConfig, null, 2);
   budgetJsonError.classList.add('hidden');
@@ -495,7 +495,7 @@ document.getElementById('saveBudgetBtn').addEventListener('click', () => {
       return;
     }
     state.recentConfig = parsed;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
     closeBudgetModal();
     renderResultsOnly();
   } catch (err) {
